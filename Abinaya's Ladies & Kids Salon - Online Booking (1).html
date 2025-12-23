@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abinaya's Ladies & Kids Salon - Online Booking</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{background:linear-gradient(135deg,#ff9a9e 0%,#fecfef 50%,#fecfef 100%);min-height:100vh;}
+.container{max-width:520px;margin:20px auto;background:#fff;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.1);overflow:hidden;}
+.header{background:linear-gradient(45deg,#ff6b9d,#c44569);color:#fff;padding:18px;text-align:center;}
+.header h1{font-size:20px;margin-bottom:4px;}
+.header p{font-size:13px;opacity:0.9;}
+.progress{display:flex;justify-content:center;padding:10px;background:#f8f9fa;}
+.progress-step{width:10px;height:10px;border-radius:50%;background:#ddd;margin:0 4px;transition:.2s;}
+.progress-step.active{background:#ff6b9d;transform:scale(1.1);}
+.progress-line{height:2px;background:#ddd;flex:1;margin:4px 6px;}
+.step{padding:24px 22px;min-height:380px;display:none;}
+.step.active{display:block;}
+.step h2{text-align:center;margin-bottom:16px;font-size:18px;color:#333;}
+.location-grid,.category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px;}
+.location-btn,.category-btn{border:2px solid #eee;background:#fff;padding:12px;border-radius:12px;cursor:pointer;text-align:center;font-size:13px;transition:.2s;}
+.location-btn.active,.category-btn.active{border-color:#ff6b9d;background:#fff5f8;box-shadow:0 4px 14px rgba(255,107,157,0.3);transform:translateY(-1px);}
+.location-btn:hover,.category-btn:hover{border-color:#ff6b9d;}
+.certified-badge{font-size:10px;color:#28a745;background:#d4edda;padding:2px 6px;border-radius:10px;margin-top:4px;display:inline-block;}
+.branch-photo{width:100%;height:150px;border-radius:14px;object-fit:cover;margin-top:14px;border:2px solid #eee;}
+.btn{background:linear-gradient(45deg,#ff6b9d,#c44569);color:#fff;border:none;padding:12px 24px;border-radius:12px;font-size:14px;cursor:pointer;width:100%;margin-top:14px;transition:.2s;}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(255,107,157,0.4);}
+.btn-back{background:#6c757d;}
+.date-picker{width:100%;padding:12px;border-radius:10px;border:2px solid #eee;font-size:14px;}
+.date-picker:focus{outline:none;border-color:#ff6b9d;}
+.time-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin-top:10px;}
+.time-btn{border:2px solid #eee;border-radius:10px;padding:8px;font-size:13px;text-align:center;cursor:pointer;}
+.time-btn.active{border-color:#ff6b9d;background:#fff5f8;}
+.form-group{margin-bottom:12px;}
+.form-group label{display:block;margin-bottom:6px;font-size:13px;color:#555;}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:2px solid #eee;font-size:14px;}
+input:focus,textarea:focus{outline:none;border-color:#ff6b9d;}
+textarea{resize:vertical;min-height:70px;}
+.gallery{margin-top:14px;}
+.gallery-title{text-align:center;font-size:14px;margin-bottom:8px;color:#c44569;}
+.gallery-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.gallery-item{width:31%;position:relative;cursor:pointer;}
+.gallery-item img{width:100%;border-radius:10px;object-fit:cover;border:2px solid #eee;display:block;height:180px;}
+.gallery-item span{display:block;font-size:11px;text-align:center;margin-top:4px;}
+.gallery-item.selected img{border-color:#ff6b9d;box-shadow:0 0 0 2px #ff6b9d;}
+.gallery-item.selected::after{content:'✔';position:absolute;top:4px;right:6px;background:#ff6b9d;color:#fff;font-size:11px;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;}
+.summary{background:#f8fff9;padding:16px;border-radius:12px;margin:14px 0;font-size:13px;}
+.summary-item{display:flex;justify-content:space-between;margin-bottom:6px;border-bottom:1px solid #eee;padding-bottom:4px;}
+.summary-item:last-child{border-bottom:none;margin-bottom:0;}
+.sms-status{background:#d4edda;border:1px solid #c3e6cb;color:#155724;padding:10px;border-radius:10px;margin-top:10px;font-size:12px;}
+.info{text-align:center;font-size:12px;color:#777;margin-top:6px;}
+@media(max-width:480px){
+ .container{margin:10px;}
+ .gallery-item{width:46%;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Abinaya's Ladies & Kids Salon</h1>
+    <p>Thiruvallur • Madura Nagar • Saraswathi Nagar<br>Central Govt Certified Beauticians</p>
+  </div>
+
+  <div class="progress">
+    <div class="progress-step active"></div><div class="progress-line"></div>
+    <div class="progress-step"></div><div class="progress-line"></div>
+    <div class="progress-step"></div><div class="progress-line"></div>
+    <div class="progress-step"></div>
+  </div>
+
+  <!-- STEP 1: BRANCH -->
+  <div class="step active" id="step1">
+    <h2>Select Branch</h2>
+    <div class="location-grid">
+      <div class="location-btn" data-location="Thiruvallur" data-stylist="A Padmini">
+        🏠 <strong>Thiruvallur</strong>
+        <div class="certified-badge">A Padmini • Govt Certified</div>
+      </div>
+      <div class="location-btn" data-location="Madura Nagar" data-stylist="ABINAYA">
+        🌟 <strong>Madura Nagar</strong>
+        <div class="certified-badge">ABINAYA • Govt Certified</div>
+      </div>
+      <div class="location-btn" data-location="Saraswathi Nagar" data-stylist="ABINAYA">
+        ✨ <strong>Saraswathi Nagar</strong>
+        <div class="certified-badge">ABINAYA • Govt Certified</div>
+      </div>
+    </div>
+    <img src="madura-nagar.jpg" alt="Salon front view" class="branch-photo">
+    <button class="btn" onclick="nextStep()">Next</button>
+  </div>
+
+  <!-- STEP 2: SERVICE -->
+  <div class="step" id="step2">
+    <h2>Select Service Type</h2>
+    <div class="category-grid">
+      <div class="category-btn" data-main="hair">💇‍♀️ Haircut / Hair</div>
+      <div class="category-btn" data-main="facial">✨ Facial</div>
+      <div class="category-btn" data-main="spa">🛁 Spa</div>
+      <div class="category-btn" data-main="bridal">👰 Bridal</div>
+      <div class="category-btn" data-main="nails">💅 Nails</div>
+      <div class="category-btn" data-main="kids">👧 Kids</div>
+      <div class="category-btn" data-main="consult">💬 Consult Beautician</div>
+    </div>
+
+    <div class="gallery" id="gallery" style="display:none;">
+      <div class="gallery-title" id="galleryTitle"></div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="info">Tap one photo to select the exact style/service.</div>
+    </div>
+
+    <button class="btn" onclick="nextStep()">Next</button>
+    <button class="btn btn-back" onclick="prevStep()">Back</button>
+  </div>
+
+  <!-- STEP 3: DATE -->
+  <div class="step" id="step3">
+    <h2>Select Date</h2>
+    <input type="date" id="appointmentDate" class="date-picker">
+    <h3 style="margin-top:12px;text-align:center;font-size:14px;">Beautician</h3>
+    <div id="stylistInfo" style="text-align:center;font-size:13px;color:#c44569;margin-top:4px;"></div>
+    <button class="btn" onclick="nextStep()">Next</button>
+    <button class="btn btn-back" onclick="prevStep()">Back</button>
+  </div>
+
+  <!-- STEP 4: TIME + DETAILS -->
+  <div class="step" id="step4">
+    <h2>Time & Details</h2>
+    <div class="form-group">
+      <label>Time Slot</label>
+      <div class="time-slots" id="timeSlots"></div>
+    </div>
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="customerName">
+    </div>
+    <div class="form-group">
+      <label>Phone</label>
+      <input type="tel" id="customerPhone" placeholder="10-digit mobile">
+    </div>
+    <div class="form-group">
+      <label>Extra Note (optional)</label>
+      <textarea id="customerNotes" placeholder="Eg: Cut slightly shorter / sensitive skin etc."></textarea>
+    </div>
+    <button class="btn" onclick="bookAppointment()">Book Appointment</button>
+    <button class="btn btn-back" onclick="prevStep()">Back</button>
+  </div>
+
+  <!-- STEP 5: CONFIRMATION -->
+  <div class="step" id="step5">
+    <h2>Appointment Confirmed</h2>
+    <div class="summary" id="bookingSummary"></div>
+    <div class="sms-status" id="smsStatus"></div>
+    <button class="btn" onclick="resetForm()">Book Another</button>
+  </div>
+</div>
+
+<script>
+// GLOBAL
+let currentStep=1;
+let bookingData={};
+const OWNER_PHONE='9042531153';
+
+// service images
+const serviceImages={
+  hair:[
+    {src:'all haircut_r1_c1_processed_by_imagy.jpg', name:'Haircut 1'},
+    {src:'all haircut_r1_c2_processed_by_imagy.jpg', name:'Haircut 2'},
+    {src:'all haircut_r1_c3_processed_by_imagy.jpg', name:'Haircut 3'},
+    {src:'all haircut_r1_c4_processed_by_imagy.jpg', name:'Haircut 4'},
+    {src:'all haircut_r2_c1_processed_by_imagy.jpg', name:'Haircut 5'},
+    {src:'all haircut_r2_c2_processed_by_imagy.jpg', name:'Haircut 6'},
+    {src:'all haircut_r2_c3_processed_by_imagy.jpg', name:'Haircut 7'},
+    {src:'all haircut_r2_c4_processed_by_imagy.jpg', name:'Haircut 8'},
+    {src:'all haircut_r3_c1_processed_by_imagy.jpg', name:'Haircut 9'},
+    {src:'all haircut_r3_c2_processed_by_imagy.jpg', name:'Haircut 10'},
+    {src:'all haircut_r3_c3_processed_by_imagy.jpg', name:'Haircut 11'},
+    {src:'all haircut_r3_c4_processed_by_imagy.jpg', name:'Haircut 12'},
+    {src:'all haircut_r4_c1_processed_by_imagy.jpg', name:'Haircut 13'},
+    {src:'all haircut_r4_c2_processed_by_imagy.jpg', name:'Haircut 14'},
+    {src:'all haircut_r4_c3_processed_by_imagy.jpg', name:'Haircut 15'},
+    {src:'all haircut_r4_c4_processed_by_imagy.jpg', name:'Haircut 16'},
+    {src:'all haircut_r5_c1_processed_by_imagy.jpg', name:'Haircut 17'},
+    {src:'all haircut_r5_c2_processed_by_imagy.jpg', name:'Haircut 18'},
+    {src:'all haircut_r5_c3_processed_by_imagy.jpg', name:'Haircut 19'},
+    {src:'all haircut_r5_c4_processed_by_imagy.jpg', name:'Haircut 20'}
+  ],
+  facial:[
+    {src:'antitanfacial.jpg',   name:'Anti Tan Facial'},
+    {src:'herbalfacial.jpg',    name:'Herbal Facial'},
+    {src:'antiageingfacial.jpg',name:'Anti Ageing Facial'},
+    {src:'dimondfacial.jpg',    name:'Diamond Facial'},
+    {src:'fruitfacial.jpg',     name:'Fruit Facial'},
+    {src:'goldfacial.jpg',      name:'Gold Facial'},
+    {src:'hydratingfacial.jpg', name:'Hydrating Facial'},
+    {src:'instantglowfacial.jpg', name:'Instant Glow Facial'},
+    {src:'acnefacial.jpg', name:'Acne Facial'}
+  ],
+  spa:[
+    {src:'spa1.jpg', name:'Body Spa'},
+    {src:'spa2.jpg', name:'Head Spa'},
+    {src:'spa3.jpg', name:'Foot Spa'},
+    {src:'spa4.jpg', name:'Hand Spa'},
+    {src:'spa5.jpg', name:'Aroma Therapy'},
+    {src:'spa6.jpg', name:'Detox Spa'},
+    {src:'spa7.jpg', name:'Herbal Spa'},
+    {src:'spa8.jpg', name:'Chocolate Spa'},
+    {src:'spa9.jpg', name:'Milk & Honey Spa'},
+    {src:'spa10.jpg',name:'Back Spa'}
+  ],
+  bridal:[
+    {src:'bridal1.jpg', name:'Engagement Makeup'},
+    {src:'bridal2.jpg', name:'Wedding Makeup'},
+    {src:'bridal3.jpg', name:'Reception Makeup'}
+  ],
+  nails:[
+    {src:'nails1.jpg', name:'Manicure'},
+    {src:'nails2.jpg', name:'Pedicure'},
+    {src:'nails3.jpg', name:'Nail Art'}
+  ],
+  kids:[
+    {src:'kids1.jpg', name:'Kids Haircut'},
+    {src:'kids2.jpg', name:'Kids Party Hairdo'}
+  ],
+  consult:[
+    {src:'consult1.jpg', name:'Consult Beautician'}
+  ]
+};
+
+// step navigation
+function showStep(n){
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('active',i===n-1));
+  document.querySelectorAll('.progress-step').forEach((p,i)=>p.classList.toggle('active',i<n));
+  currentStep=n;
+}
+function nextStep(){
+  if(!validateStep())return;
+  if(currentStep<5)showStep(currentStep+1);
+}
+function prevStep(){ if(currentStep>1)showStep(currentStep-1); }
+
+function validateStep(){
+  if(currentStep===1 && !bookingData.location){
+    alert('Please select a branch');return false;
+  }
+  if(currentStep===2 && !bookingData.serviceName){
+    alert('Please select a service photo');return false;
+  }
+  if(currentStep===3 && !bookingData.date){
+    alert('Please select a date');return false;
+  }
+  if(currentStep===4){
+    const name=document.getElementById('customerName').value.trim();
+    const phone=document.getElementById('customerPhone').value.trim();
+    if(!bookingData.time){alert('Please select a time');return false;}
+    if(!name || phone.length!==10){alert('Enter name and 10-digit phone');return false;}
+  }
+  return true;
+}
+
+// STEP 1
+document.querySelectorAll('.location-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.location-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    bookingData.location=btn.dataset.location;
+    bookingData.stylist=btn.dataset.stylist;
+    document.getElementById('stylistInfo').textContent=
+      bookingData.stylist+' • Govt Certified';
+  };
+});
+
+// STEP 2
+const gallery=document.getElementById('gallery');
+const galleryTitle=document.getElementById('galleryTitle');
+const galleryGrid=document.getElementById('galleryGrid');
+
+document.querySelectorAll('.category-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.category-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const main=btn.dataset.main;
+    bookingData.mainService=main;
+    loadGallery(main,btn.textContent.trim());
+  };
+});
+
+function loadGallery(mainKey,labelText){
+  const list=serviceImages[mainKey]||[];
+  gallery.style.display='block';
+  galleryTitle.textContent='Choose one style - '+labelText;
+  galleryGrid.innerHTML='';
+  bookingData.serviceName=null;
+
+  list.forEach(item=>{
+    const wrapper=document.createElement('div');
+    wrapper.className='gallery-item';
+    const img=document.createElement('img');
+    img.src=item.src;
+    img.alt=item.name;
+    const cap=document.createElement('span');
+    cap.textContent=item.name;
+    wrapper.appendChild(img);
+    wrapper.appendChild(cap);
+    wrapper.onclick=()=>{
+      document.querySelectorAll('.gallery-item').forEach(g=>g.classList.remove('selected'));
+      wrapper.classList.add('selected');
+      bookingData.serviceName=item.name;
+    };
+    galleryGrid.appendChild(wrapper);
+  });
+}
+
+// STEP 3
+document.addEventListener('DOMContentLoaded',()=>{
+  const dateInput=document.getElementById('appointmentDate');
+  const today=new Date().toISOString().split('T')[0];
+  dateInput.min=today;
+  dateInput.value=today;
+  bookingData.date=today;
+});
+document.getElementById('appointmentDate').onchange=e=>{
+  bookingData.date=e.target.value;
+};
+
+// STEP 4
+const timeSlotsDiv=document.getElementById('timeSlots');
+['10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM']
+.forEach(t=>{
+  const b=document.createElement('div');
+  b.className='time-btn';
+  b.textContent=t;
+  b.onclick=()=>{
+    document.querySelectorAll('.time-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    bookingData.time=t;
+  };
+  timeSlotsDiv.appendChild(b);
+});
+
+// BOOK
+function bookAppointment(){
+  bookingData.name=document.getElementById('customerName').value.trim();
+  bookingData.phone=document.getElementById('customerPhone').value.trim();
+  bookingData.notes=document.getElementById('customerNotes').value.trim();
+
+  const summary=document.getElementById('bookingSummary');
+  summary.innerHTML=
+    `<div class="summary-item"><span>Branch</span><span>${bookingData.location}</span></div>
+     <div class="summary-item"><span>Beautician</span><span>${bookingData.stylist}</span></div>
+     <div class="summary-item"><span>Service</span><span>${bookingData.mainService} - ${bookingData.serviceName}</span></div>
+     <div class="summary-item"><span>Date & Time</span><span>${bookingData.date} • ${bookingData.time}</span></div>
+     <div class="summary-item"><span>Name</span><span>${bookingData.name}</span></div>
+     <div class="summary-item"><span>Phone</span><span>${bookingData.phone}</span></div>
+     <div class="summary-item"><span>Note</span><span>${bookingData.notes||'-'}</span></div>`;
+
+  const msg=
+`NEW BOOKING
+Branch: ${bookingData.location}
+Beautician: ${bookingData.stylist}
+Service Type: ${bookingData.mainService}
+Style: ${bookingData.serviceName}
+Date: ${bookingData.date}
+Time: ${bookingData.time}
+Name: ${bookingData.name}
+Phone: ${bookingData.phone}
+Note: ${bookingData.notes}`;
+  const url=`https://wa.me/91${OWNER_PHONE}?text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank');
+
+  document.getElementById('smsStatus').textContent=
+    'WhatsApp alert sent to '+OWNER_PHONE+'. Check your phone.';
+  showStep(5);
+}
+
+// RESET
+function resetForm(){
+  bookingData={};
+  document.querySelectorAll('.location-btn,.category-btn,.time-btn,.gallery-item')
+    .forEach(b=>b.classList.remove('active','selected'));
+  document.getElementById('gallery').style.display='none';
+  document.getElementById('customerName').value='';
+  document.getElementById('customerPhone').value='';
+  document.getElementById('customerNotes').value='';
+  document.getElementById('stylistInfo').textContent='';
+  showStep(1);
+}
+</script>
+</body>
+</html>

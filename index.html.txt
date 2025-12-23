@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Abinaya's Ladies & Kids Salon - Online Booking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px 18px 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .locations {
+      text-align: center;
+      font-size: 13px;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin: 6px auto 16px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 420px) {
+      .options-grid.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .options-grid.cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .card-option {
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      padding: 10px 10px 9px;
+      cursor: pointer;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: 0.16s ease;
+    }
+
+    .card-option span.title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .card-option span.subtitle {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .card-option.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 16px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+      outline: none;
+      transition: 0.16s;
+      background: #f9fafb;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .time-slot {
+      padding: 7px 0;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid #e5e7eb;
+      text-align: center;
+      cursor: pointer;
+      background: #f9fafb;
+      transition: 0.16s;
+    }
+
+    .time-slot.selected {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 0;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.16s;
+    }
+
+    .btn-primary {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .success-icon {
+      font-size: 40px;
+      margin-bottom: 8px;
+    }
+
+    .summary {
+      font-size: 13px;
+      color: #374151;
+      margin: 10px 0 16px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+
+    .summary p {
+      margin-bottom: 4px;
+    }
+
+    .step-indicator {
+      font-size: 11px;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Service image grid (facial options) */
+    .service-image-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 420px) {
+      .service-image-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .service-image-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .service-image-card img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .service-image-card span {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 4px 8px;
+      text-align: center;
+    }
+
+    .service-image-card.selected {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35);
+      background: #eff6ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Abinaya's Ladies & Kids Salon</h1>
+    <p class="locations">Thiruvallur • Madura Nagar • Saraswathi Nagar</p>
+    <div class="badge">Central Govt Certified Beauticians</div>
+
+    <div id="step-indicator" class="step-indicator">Step 1 of 4</div>
+
+    <!-- STEP 1: Branch -->
+    <div id="step-1">
+      <div class="step-title">Select Branch</div>
+      <div class="options-grid">
+        <div class="card-option" data-branch="Thiruvallur">
+          <span class="title">Thiruvallur</span>
+          <span class="subtitle">A Padmini • Govt Certified</span>
+        </div>
+        <div class="card-option" data-branch="Madura Nagar">
+          <span class="title">Madura Nagar</span>
+          <span class="subtitle">ABINAYA • Govt Certified</span>
+        </div>
+        <div class="card-option" data-branch="Saraswathi Nagar">
+          <span class="title">Saraswathi Nagar</span>
+          <span class="subtitle">ABINAYA • Govt Certified</span>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="btn btn-secondary" disabled>Back</button>
+        <button id="next-1" class="btn btn-primary" disabled>Next</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Service type with images -->
+    <div id="step-2" class="hidden">
+      <div class="step-title">Select Facial Type</div>
+
+      <div class="service-image-grid">
+        <div class="service-image-card" data-service="Anti Pigmentation Facial">
+          <img src="anti-facial.jpg" alt="Anti pigmentation facial" />
+          <span>Anti Pigmentation</span>
+        </div>
+
+        <div class="service-image-card" data-service="Diamond Facial">
+          <img src="dimond-facial.jpg" alt="Diamond facial" />
+          <span>Diamond Facial</span>
+        </div>
+
+        <div class="service-image-card" data-service="Gold Facial">
+          <img src="gold-facial.jpg" alt="Gold facial" />
+          <span>Gold Facial</span>
+        </div>
+
+        <div class="service-image-card" data-service="Cleanup Facial">
+          <img src="cleanup-facial.jpg" alt="Cleanup facial" />
+          <span>Cleanup</span>
+        </div>
+
+        <div class="service-image-card" data-service="Anti Aging Facial">
+          <img src="anti-aging-facial.jpg" alt="Anti aging facial" />
+          <span>Anti Aging</span>
+        </div>
+
+        <div class="service-image-card" data-service="Hydrating Facial">
+          <img src="hydratingfacial.jpg" alt="Hydrating facial" />
+          <span>Hydrating</span>
+        </div>
+
+        <div class="service-image-card" data-service="Instant Glow Facial">
+          <img src="instant-golw-facial.jpg" alt="Instant glow facial" />
+          <span>Instant Glow</span>
+        </div>
+
+        <div class="service-image-card" data-service="Acne Facial">
+          <img src="acne-facial.jpg" alt="Acne facial" />
+          <span>Acne</span>
+        </div>
+
+        <div class="service-image-card" data-service="Fruit Facial">
+          <img src="fruit-facial.jpg" alt="Fruit facial" />
+          <span>Fruit</span>
+        </div>
+
+        <div class="service-image-card" data-service="Herbal Facial">
+          <img src="herbal-facial.jpg" alt="Herbal facial" />
+          <span>Herbal</span>
+        </div>
+      </div>
+
+      <p class="hint">Tap one photo to choose your facial.</p>
+
+      <div class="footer">
+        <button id="back-2" class="btn btn-secondary">Back</button>
+        <button id="next-2" class="btn btn-primary" disabled>Next</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Date -->
+    <div id="step-3" class="hidden">
+      <div class="step-title">Select Date</div>
+
+      <label for="date-input">Appointment date</label>
+      <input type="date" id="date-input" />
+
+      <div style="height: 14px;"></div>
+
+      <label for="beautician-select">Beautician</label>
+      <select id="beautician-select">
+        <option value="">Select beautician</option>
+        <option value="A Padmini">A Padmini</option>
+        <option value="Abinaya">Abinaya</option>
+        <option value="Any Available">Any available</option>
+      </select>
+
+      <div class="footer">
+        <button id="back-3" class="btn btn-secondary">Back</button>
+        <button id="next-3" class="btn btn-primary" disabled>Next</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Time & details -->
+    <div id="step-4" class="hidden">
+      <div class="step-title">Time & Details</div>
+
+      <label>Time Slot</label>
+      <div class="time-grid">
+        <div class="time-slot" data-time="10:00 AM">10:00 AM</div>
+        <div class="time-slot" data-time="11:00 AM">11:00 AM</div>
+        <div class="time-slot" data-time="12:00 PM">12:00 PM</div>
+        <div class="time-slot" data-time="1:00 PM">1:00 PM</div>
+        <div class="time-slot" data-time="2:00 PM">2:00 PM</div>
+        <div class="time-slot" data-time="3:00 PM">3:00 PM</div>
+        <div class="time-slot" data-time="4:00 PM">4:00 PM</div>
+        <div class="time-slot" data-time="5:00 PM">5:00 PM</div>
+        <div class="time-slot" data-time="6:00 PM">6:00 PM</div>
+      </div>
+
+      <label for="name-input">Name</label>
+      <input type="text" id="name-input" placeholder="Your full name" />
+
+      <div style="height: 10px;"></div>
+
+      <label for="phone-input">Phone</label>
+      <input type="tel" id="phone-input" placeholder="10-digit mobile number" />
+
+      <div style="height: 10px;"></div>
+
+      <label for="note-input">Extra Note (optional)</label>
+      <textarea id="note-input" placeholder="Add any special request or note"></textarea>
+
+      <div class="footer">
+        <button id="back-4" class="btn btn-secondary">Back</button>
+        <button id="book-btn" class="btn btn-primary" disabled>Book Appointment</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Confirmation -->
+    <div id="step-5" class="hidden center">
+      <div class="success-icon">✅</div>
+      <div class="step-title">Appointment Confirmed</div>
+
+      <div id="summary" class="summary"></div>
+
+      <button id="book-another" class="btn btn-primary">Book Another</button>
+    </div>
+  </div>
+
+  <script>
+    const steps = [
+      document.getElementById("step-1"),
+      document.getElementById("step-2"),
+      document.getElementById("step-3"),
+      document.getElementById("step-4"),
+      document.getElementById("step-5"),
+    ];
+    const stepIndicator = document.getElementById("step-indicator");
+
+    let currentStep = 1;
+    const booking = {
+      branch: "",
+      service: "",
+      date: "",
+      beautician: "",
+      time: "",
+      name: "",
+      phone: "",
+      note: "",
+    };
+
+    function updateStepIndicator() {
+      if (currentStep <= 4) {
+        stepIndicator.textContent = "Step " + currentStep + " of 4";
+        stepIndicator.classList.remove("hidden");
+      } else {
+        stepIndicator.classList.add("hidden");
+      }
+    }
+
+    function showStep(n) {
+      steps.forEach((s, idx) => {
+        s.classList.toggle("hidden", idx !== n - 1);
+      });
+      currentStep = n;
+      updateStepIndicator();
+    }
+
+    // Step 1: branch select
+    const branchCards = document.querySelectorAll("[data-branch]");
+    const next1 = document.getElementById("next-1");
+
+    branchCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        branchCards.forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+        booking.branch = card.getAttribute("data-branch");
+        next1.disabled = false;
+      });
+    });
+
+    next1.addEventListener("click", () => showStep(2));
+
+    // Step 2: service select (image cards)
+    const back2 = document.getElementById("back-2");
+    const next2 = document.getElementById("next-2");
+    const serviceCards = document.querySelectorAll(".service-image-card");
+
+    back2.addEventListener("click", () => showStep(1));
+
+    serviceCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        serviceCards.forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+        booking.service = card.getAttribute("data-service");
+        next2.disabled = false;
+      });
+    });
+
+    next2.addEventListener("click", () => showStep(3));
+
+    // Step 3: date & beautician
+    const back3 = document.getElementById("back-3");
+    const next3 = document.getElementById("next-3");
+    const dateInput = document.getElementById("date-input");
+    const beauticianSelect = document.getElementById("beautician-select");
+
+    back3.addEventListener("click", () => showStep(2));
+
+    function validateStep3() {
+      booking.date = dateInput.value;
+      booking.beautician = beauticianSelect.value;
+      next3.disabled = !(booking.date && booking.beautician);
+    }
+
+    dateInput.addEventListener("change", validateStep3);
+    beauticianSelect.addEventListener("change", validateStep3);
+
+    next3.addEventListener("click", () => showStep(4));
+
+    // Step 4: time & details
+    const back4 = document.getElementById("back-4");
+    const bookBtn = document.getElementById("book-btn");
+    const timeSlots = document.querySelectorAll(".time-slot");
+    const nameInput = document.getElementById("name-input");
+    const phoneInput = document.getElementById("phone-input");
+    const noteInput = document.getElementById("note-input");
+
+    back4.addEventListener("click", () => showStep(3));
+
+    timeSlots.forEach((slot) => {
+      slot.addEventListener("click", () => {
+        timeSlots.forEach((s) => s.classList.remove("selected"));
+        slot.classList.add("selected");
+        booking.time = slot.getAttribute("data-time");
+        validateStep4();
+      });
+    });
+
+    function validateStep4() {
+      booking.name = nameInput.value.trim();
+      booking.phone = phoneInput.value.trim();
+      booking.note = noteInput.value.trim();
+      const valid =
+        booking.time &&
+        booking.name.length > 1 &&
+        booking.phone.length >= 10;
+      bookBtn.disabled = !valid;
+    }
+
+    nameInput.addEventListener("input", validateStep4);
+    phoneInput.addEventListener("input", validateStep4);
+    noteInput.addEventListener("input", validateStep4);
+
+    // Step 5: confirmation
+    const summaryDiv = document.getElementById("summary");
+    const bookAnotherBtn = document.getElementById("book-another");
+
+    bookBtn.addEventListener("click", () => {
+      summaryDiv.innerHTML = `
+        <p><strong>Branch:</strong> ${booking.branch}</p>
+        <p><strong>Service:</strong> ${booking.service}</p>
+        <p><strong>Date:</strong> ${booking.date}</p>
+        <p><strong>Beautician:</strong> ${booking.beautician}</p>
+        <p><strong>Time:</strong> ${booking.time}</p>
+        <p><strong>Name:</strong> ${booking.name}</p>
+        <p><strong>Phone:</strong> ${booking.phone}</p>
+        ${
+          booking.note
+            ? `<p><strong>Note:</strong> ${booking.note}</p>`
+            : ""
+        }
+        <p style="margin-top:6px;color:#6b7280;font-size:11px;">
+          You will receive a confirmation call or WhatsApp from the salon.
+        </p>
+      `;
+      showStep(5);
+    });
+
+    bookAnotherBtn.addEventListener("click", () => {
+      Object.keys(booking).forEach((k) => (booking[k] = ""));
+      branchCards.forEach((c) => c.classList.remove("selected"));
+      serviceCards.forEach((c) => c.classList.remove("selected"));
+      dateInput.value = "";
+      beauticianSelect.value = "";
+      timeSlots.forEach((s) => s.classList.remove("selected"));
+      nameInput.value = "";
+      phoneInput.value = "";
+      noteInput.value = "";
+      next1.disabled = true;
+      next2.disabled = true;
+      next3.disabled = true;
+      bookBtn.disabled = true;
+      showStep(1);
+    });
+
+    // Set min date to today
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.min = today;
+  </script>
+</body>
+</html>
